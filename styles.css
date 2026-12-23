@@ -350,4 +350,17 @@ table.leads tr:hover td{background:rgba(255,255,255,.02)}
   .column{min-height:0}
   .top-actions{gap:6px}
   .save-state{display:none}
+  .scene{min-height:430px;height:62vh}
+  .floor{left:0;top:0;width:100%;height:100%;margin:0;border-radius:0;background-size:22px 22px}
+  .room-label{font-size:9.5px;padding:2px 5px}
+  .room-tag{font-size:9px}
+  .billboard{left:-32px;width:64px}
+  .figure{width:26px;height:40px}
+  .figure .head{width:14px;height:14px;margin-left:-7px}
+  .figure .hair{width:15px;height:8px;margin-left:-7.5px}
+  .figure .body{width:19px;height:24px;margin-left:-9.5px;top:13px}
+  .figure .body::before,.figure .body::after{height:17px;width:5px}
+  .p-name{font-size:8.5px;max-width:64px}
+  .meet-table{width:60px !important;height:60px !important;margin:-30px 0 0 -30px !important}
+  .scene-hint{display:none}
 }
