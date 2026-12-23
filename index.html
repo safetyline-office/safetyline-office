@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d141b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مقر Safety line">
+<title>مقر Safety line — المكتب الافتراضي</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 3v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3z"></path>
+        <path d="M9.5 12l1.8 1.8L15 10"></path>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1 id="brandCompany">Safety line</h1>
+      <p id="brandTagline">بوابات إنذار سرقة الملابس</p>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="أقسام المقر">
+    <button class="tab is-active" data-view="office">المقر</button>
+    <button class="tab" data-view="board">المهام</button>
+    <button class="tab" data-view="today">اليوم</button>
+    <button class="tab" data-view="team">الفريق</button>
+    <button class="tab" data-view="settings">الإعدادات</button>
+  </nav>
+
+  <div class="top-actions">
+    <span class="save-state" id="saveState" title="حالة الحفظ">جاهز</span>
+    <label class="role-wrap" title="بدّل الدور لعرض الصلاحيات">
+      <span>الدور</span>
+      <select id="roleSelect">
+        <option value="owner">المالك</option>
+        <option value="team">الفريق</option>
+        <option value="client">عميل</option>
+      </select>
+    </label>
+    <button class="btn ghost small" id="viewToggle" title="بدّل بين 3D و 2D">2D</button>
+  </div>
+</header>
+
+<div class="role-banner" id="roleBanner" hidden></div>
+
+<main>
+  <!-- ========== المقر ========== -->
+  <section class="view is-active" id="view-office">
+    <div class="office-layout">
+      <div class="scene-wrap">
+        <div class="scene" id="scene">
+          <div class="floor" id="officeFloor"></div>
+          <div class="scene-hint">اضغط على أي شخص لعرض بطاقته · اضغط على قسم لعرض مهامه</div>
+        </div>
+        <div class="scene-toolbar">
+          <button class="chip" data-focus="all">الكل</button>
+          <div id="deptChips" class="chips"></div>
+        </div>
+      </div>
+
+      <aside class="office-side">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>خريطة سريعة</h2>
+            <span class="muted" id="mapCount"></span>
+          </div>
+          <div class="minimap" id="minimap"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>لوحة اليوم</h2></div>
+          <div class="stat-row" id="officeStats"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>آخر التحديثات</h2></div>
+          <ul class="feed" id="officeFeed"></ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== المهام ========== -->
+  <section class="view" id="view-board">
+    <div class="view-head">
+      <div>
+        <h2>لوحة المهام</h2>
+        <p class="muted">اسحب المهمة بين الأعمدة، أو استخدم زر «تسليم» لتسجيل التسليم ومن عليه الخطوة الجاية.</p>
+      </div>
+      <button class="btn primary" id="newTaskBtn" data-owner-only>+ مهمة جديدة</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- ========== اليوم ========== -->
+  <section class="view" id="view-today">
+    <div class="view-head">
+      <div>
+        <h2>لوحة اليوم</h2>
+        <p class="muted" id="todayDate"></p>
+      </div>
+    </div>
+    <div class="today-grid">
+      <div class="panel col-late">
+        <div class="panel-head"><h3>متأخر</h3><span class="badge danger" id="cntLate">0</span></div>
+        <div class="list" id="listLate"></div>
+      </div>
+      <div class="panel col-today">
+        <div class="panel-head"><h3>مطلوب اليوم</h3><span class="badge" id="cntToday">0</span></div>
+        <div class="list" id="listToday"></div>
+      </div>
+      <div class="panel col-owner">
+        <div class="panel-head"><h3>ينتظر قرار المالك</h3><span class="badge warn" id="cntOwner">0</span></div>
+        <div class="list" id="listOwner"></div>
+      </div>
+    </div>
+    <div class="panel leads-panel" id="leadsPanel">
+      <div class="panel-head">
+        <h3>سجل العملاء المحتملين</h3>
+        <button class="btn ghost small" id="newLeadBtn" data-owner-only>+ عميل محتمل</button>
+      </div>
+      <div class="table-wrap"><table class="leads" id="leadsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ========== الفريق ========== -->
+  <section class="view" id="view-team">
+    <div class="view-head">
+      <div>
+        <h2>الفريق</h2>
+        <p class="muted">كل شخص: مسمّاه، مسؤولياته، مهامه الحالية، وآخر تحديث.</p>
+      </div>
+      <button class="btn primary" id="newPersonBtn" data-owner-only>+ عضو فريق</button>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+  </section>
+
+  <!-- ========== الإعدادات ========== -->
+  <section class="view" id="view-settings">
+    <div class="view-head">
+      <div>
+        <h2>الإعدادات</h2>
+        <p class="muted">بيانات الشركة، الأقسام، الفريق، التخطيط، والنسخ الاحتياطي.</p>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="panel">
+        <div class="panel-head"><h3>بيانات الشركة</h3></div>
+        <div class="form">
+          <label>اسم الشركة<input id="setCompany" type="text"></label>
+          <label>الوصف المختصر<input id="setTagline" type="text"></label>
+          <label>الأهداف (سطر لكل هدف)<textarea id="setGoals" rows="3"></textarea></label>
+          <div class="switch-row">
+            <label class="switch"><input type="checkbox" id="setLeads"><span>إظهار سجل العملاء المحتملين</span></label>
+            <label class="switch"><input type="checkbox" id="setClient"><span>تفعيل بوابة العميل</span></label>
+          </div>
+          <button class="btn primary" id="saveCompanyBtn">حفظ البيانات</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>الأقسام والتخطيط</h3>
+          <button class="btn ghost small" id="newDeptBtn">+ قسم</button>
+        </div>
+        <div class="list" id="deptList"></div>
+        <p class="hint">مكان القسم في المقر يتحدد من قائمة «الموقع». ده اللي يخلي شكل المكتب قابل للتخصيص.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>الفريق</h3>
+          <button class="btn ghost small" id="newPersonBtn2">+ عضو</button>
+        </div>
+        <div class="list" id="peopleList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>الصلاحيات</h3></div>
+        <div class="perm-table">
+          <div class="perm-row head"><span>الإجراء</span><span>المالك</span><span>الفريق</span><span>العميل</span></div>
+          <div class="perm-row"><span>تعديل الإعدادات</span><span class="yes">✓</span><span class="no">—</span><span class="no">—</span></div>
+          <div class="perm-row"><span>إضافة وتعديل المهام</span><span class="yes">✓</span><span class="no">—</span><span class="no">—</span></div>
+          <div class="perm-row"><span>تغيير حالة مهمة وتسليمها</span><span class="yes">✓</span><span class="yes">✓</span><span class="no">—</span></div>
+          <div class="perm-row"><span>مشاهدة كل الأقسام</span><span class="yes">✓</span><span class="yes">✓</span><span class="no">—</span></div>
+          <div class="perm-row"><span>مشاهدة مشروعه ومخرجاته فقط</span><span class="yes">✓</span><span class="no">—</span><span class="yes">✓</span></div>
+        </div>
+        <p class="hint">الصلاحيات دي مطبّقة فعليًا في الواجهة. غيّر «الدور» من فوق لتجربتها.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>التكاملات</h3></div>
+        <div class="list" id="integrations"></div>
+        <p class="hint">أي تكامل مش متصل بيظهر معطّل. التطبيق مش بيبعت رسائل ولا بينشر حاجة من غير موافقة صريحة.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>البيانات والحفظ</h3></div>
+        <div class="list">
+          <div class="data-row"><div><strong>الحفظ</strong><p class="muted">كل تعديل بيتحفظ تلقائي على الجهاز ده (المتصفح).</p></div><span class="badge ok" id="storageBadge">يعمل</span></div>
+          <div class="data-row"><div><strong>نسخة احتياطية</strong><p class="muted">نزّل ملف JSON بكل البيانات، أو استرجع نسخة.</p></div>
+            <div class="row-actions">
+              <button class="btn ghost small" id="exportBtn">تنزيل نسخة</button>
+              <button class="btn ghost small" id="importBtn">استرجاع</button>
+              <input type="file" id="importFile" accept="application/json" hidden>
+            </div>
+          </div>
+          <div class="data-row"><div><strong>حذف البيانات التجريبية</strong><p class="muted">يشيل كل عنصر معلّم «ديمو» ويسيب اللي أنت أضفته.</p></div>
+            <button class="btn ghost small danger" id="clearDemoBtn">حذف الديمو</button>
+          </div>
+          <div class="data-row"><div><strong>إعادة ضبط كاملة</strong><p class="muted">يرجّع التطبيق لبياناته التجريبية الأولى.</p></div>
+            <button class="btn ghost small danger" id="resetBtn">إعادة ضبط</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ========== Drawer ========== -->
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-head">
+    <h2 id="drawerTitle">—</h2>
+    <button class="icon-btn" id="drawerClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="modal-root" id="modalRoot" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="./app.js"></script>
+</body>
+</html>

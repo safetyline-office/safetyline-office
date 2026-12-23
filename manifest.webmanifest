@@ -1,0 +1,15 @@
+{
+  "name": "مقر Safety line — المكتب الافتراضي",
+  "short_name": "مقر Safety line",
+  "description": "مقر شركة افتراضي ثلاثي الأبعاد: فريق، مهام، وتسليمات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d141b",
+  "theme_color": "#0d141b",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
